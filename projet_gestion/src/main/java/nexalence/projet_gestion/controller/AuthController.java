@@ -2,7 +2,7 @@ package nexalence.projet_gestion.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import nexalence.projet_gestion.config.JwtUtils;
+import nexalence.projet_gestion.security.JwtUtils;
 import nexalence.projet_gestion.entity.User;
 import nexalence.projet_gestion.repository.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -23,7 +23,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Slf4j
 public class AuthController {
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;

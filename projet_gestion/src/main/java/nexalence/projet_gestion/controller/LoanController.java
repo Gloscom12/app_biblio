@@ -9,6 +9,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/loans")
+
 public class LoanController {
 
     private final LoanService loanService;

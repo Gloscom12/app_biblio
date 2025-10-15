@@ -1,4 +1,4 @@
-package nexalence.projet_gestion.config;
+package nexalence.projet_gestion.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
