@@ -5,6 +5,7 @@ import nexalence.projet_gestion.repository.BookRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class BookService {
@@ -14,21 +15,38 @@ public class BookService {
     public BookService(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
     }
+
+    // ✅ Liste tous les livres
     public List<Book> getAllBooks() {
         return bookRepository.findAll();
     }
-    public Book getBookById(Long id){
+
+    // ✅ Récupère un livre ou lève une exception si non trouvé
+    public Book getBookById(Long id) {
         return bookRepository.findById(id)
-                .map(book -> book)
-                .orElseThrow(() -> new RuntimeException("Book not found with id: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Livre introuvable avec l'id : " + id));
     }
-    public Book saveBook(Book book){
+
+    // ✅ Crée ou met à jour un livre
+    public Book saveBook(Book book) {
         return bookRepository.save(book);
     }
-    public Book updateBook(Book book){
-        return bookRepository.save(book);
+
+    // ✅ Met à jour un livre existant
+    public Book updateBook(Long id, Book bookDetails) {
+        Book existingBook = getBookById(id);
+        existingBook.setTitre(bookDetails.getTitre());
+        existingBook.setAuteur(bookDetails.getAuteur());
+        existingBook.setDisponible(bookDetails.isDisponible());
+        return bookRepository.save(existingBook);
     }
-    public void deleteBook(Long id){
-        bookRepository.deleteById(id);
+
+    // ✅ Supprime un livre et indique si la suppression a réussi
+    public boolean deleteBook(Long id) {
+        if (bookRepository.existsById(id)) {
+            bookRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }

@@ -17,7 +17,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -42,19 +41,29 @@ public class SecurityConfig {
         return authBuilder.build();
     }
 
-    // ✅ Configuration CORS globale compatible JWT + React
-
+    // ✅ Configuration CORS et sécurité
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors()   // active la gestion CORS
+                .cors()
                 .and()
                 .csrf().disable()
-        // tes règles d’autorisation etc.
-        ;
+                .authorizeHttpRequests(auth -> auth
+                        // Autoriser Swagger et OpenAPI
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // Autoriser endpoints d’authentification
+                        .requestMatchers("/api/auth/**").permitAll()
+                        // Autoriser endpoints produits, livres, emprunts si besoin (optionnel)
+                        .requestMatchers("/api/produits/**", "/books/**", "/loans/**").authenticated()
+                        // Tous les autres requêtes nécessitent authentification
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 
+    // ✅ Configuration CORS globale pour React
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
@@ -67,5 +76,4 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", config);
         return source;
     }
-
 }
